@@ -2,7 +2,7 @@ const config = require('../config')
 const Upload = require('../models/Upload')
 const fs = require('fs/promises');
 const Document = require('../models/Document')
-const DocumentController = require('./DocumentController');
+const { checkDocumentPermission } = require('./documentPermissions')
 const { createdBy } = require('../models/Model');
 const { hasSomeRole } = require('./middleware');
 
@@ -51,10 +51,9 @@ class UploadController {
 
             // Check document permissions (even for non-logged-in users)
             if (!allowed) {
-                const documentcontroller = new DocumentController()
                 const documents = await Document.find({ attachments: upload._id })
                 for (let doc of documents) {
-                    if (await documentcontroller.checkPermission(req, doc)) {
+                    if (await checkDocumentPermission(req, doc)) {
                         allowed = true
                         break
                     }
