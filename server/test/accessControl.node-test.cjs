@@ -130,6 +130,18 @@ describe('token creation', () => {
         assert.deepEqual([...stored.roles], ['room-manager'])
         assert.notEqual(stored.token, 'chosen-secret')
         assert.ok(stored.createdBy, 'creator is recorded')
+        const creator = {
+            _id: String(stored.createdBy),
+            firstName: 'room-user',
+            lastName: 'room-user',
+            username: 'room-user',
+            email: 'room-user@nomail.com',
+        }
+        assert.deepEqual(res.body, {
+            ...JSON.parse(JSON.stringify(stored)),
+            createdBy: creator,
+            updatedBy: creator,
+        })
     })
 
     test('admins can create tokens with any role', async () => {
@@ -212,6 +224,8 @@ describe('token listing and deletion', () => {
         assert.equal(listed.status, 200, listed.text)
         assert.deepEqual(listed.body.data.map(token => token.name), ['owner token'])
         assert.equal(listed.body.data[0].token, mine.token)
+        assert.deepEqual(listed.body.data[0].createdBy, { _id: String(mine.createdBy), username: 'list-owner' })
+        assert.equal(listed.body.data[0].updatedBy, String(mine.updatedBy))
 
         // supervisors list every token, but only their own secrets
         const all = await api.request('GET', '/api/v0/token', { cookie: supervisor })
@@ -227,10 +241,12 @@ describe('token listing and deletion', () => {
 
         const refused = await api.request('DELETE', `/api/v0/token/${token._id}`, { cookie: other })
         assert.equal(refused.status, 404, refused.text)
+        assert.deepEqual(refused.body, { error: 'token not found' })
         assert.ok(await Token().findById(token._id), 'token deleted by another user')
 
         const deleted = await api.request('DELETE', `/api/v0/token/${token._id}`, { cookie: owner })
         assert.equal(deleted.status, 200, deleted.text)
+        assert.deepEqual(deleted.body, {})
         assert.equal(await Token().findById(token._id), null)
     })
 
