@@ -1,20 +1,17 @@
 const { personProfilePipeline } = require('./person-profile')
-const Controller = require('../Controller')
+const { performQuery } = require('../collectionQuery')
 const Visit = require('../../models/Visit')
 const { personRoomAssignmentPipeline } = require('../../models/RoomAssignment')
 
 // Reuse the legacy visit query syntax, exposing only the public table fields.
-const controller = new Controller()
-controller.Model = Visit
-controller.path = 'public/visit-list'
-controller.fields = Object.fromEntries([
+const fields = Object.fromEntries([
     'person', 'affiliations', 'startDate', 'endDate', 'SSD', 'tags',
     'publish', 'collaborationTheme', 'grants',
 ].map(field => [field, Visit._schema_info.properties[field]]))
 // Match visits associated with any of the supplied grant IDs.
-controller.fields.grants = { ...controller.fields.grants, match_ids: true }
-controller.searchFields = ['person.lastName', 'person.firstName', 'affiliations.name']
-controller.queryPipeline = [
+fields.grants = { ...fields.grants, match_ids: true }
+const searchFields = ['person.lastName', 'person.firstName', 'affiliations.name']
+const queryPipeline = [
     { $lookup: {
         from: 'people', localField: 'person', foreignField: '_id', as: 'person',
         pipeline: [...personProfilePipeline(), { $project: {
@@ -35,7 +32,9 @@ controller.queryPipeline = [
 ]
 
 async function visitListQuery(req, res) {
-    return controller.performQuery({ _sort: 'person', ...req.query }, res)
+    return performQuery({ _sort: 'person', ...req.query }, res, {
+        Model: Visit, fields, searchFields, queryPipeline,
+    })
 }
 
 module.exports = visitListQuery

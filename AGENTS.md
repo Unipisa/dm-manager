@@ -224,8 +224,8 @@ of it. This is a liability:
 contract: anonymous `/api/v0/public/*` endpoints for public data, or
 processes for authenticated tasks. Each one whitelists its filterable fields
 and ends with an explicit `$project` of what it returns. The model to follow
-is `controllers/public/staff-list.js`: it reuses `performQuery`, so the same
-filter syntax, on six fields only, and projects only public fields.
+is `controllers/public/staff-list.js`: it uses the shared collection query
+function with an explicit list of six filter fields and a public projection.
 The generic CRUD then serves only the admin frontend, and can later be
 restricted to sessions (no bearer tokens) or replaced by processes.
 

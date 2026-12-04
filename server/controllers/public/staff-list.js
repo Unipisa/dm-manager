@@ -1,16 +1,13 @@
 const { personProfilePipeline } = require('./person-profile')
-const Controller = require('../Controller')
+const { performQuery } = require('../collectionQuery')
 const Staff = require('../../models/Staff')
 const { personRoomAssignmentPipeline } = require('../../models/RoomAssignment')
 
-const controller = new Controller()
-controller.Model = Staff
-controller.path = 'public/staff-list'
-controller.fields = Object.fromEntries([
+const fields = Object.fromEntries([
     'person', 'qualification', 'isInternal', 'startDate', 'endDate', 'SSD',
 ].map(field => [field, Staff._schema_info.properties[field]]))
-controller.searchFields = ['qualification', 'person.lastName', 'person.firstName', 'person.affiliations.name']
-controller.queryPipeline = [
+const searchFields = ['qualification', 'person.lastName', 'person.firstName', 'person.affiliations.name']
+const queryPipeline = [
     { $lookup: {
         from: 'people', localField: 'person', foreignField: '_id', as: 'person',
         pipeline: [...personProfilePipeline(), { $project: {
@@ -30,7 +27,9 @@ controller.queryPipeline = [
 ]
 
 async function staffListQuery(req, res) {
-    return controller.performQuery({ _sort: 'person', ...req.query }, res)
+    return performQuery({ _sort: 'person', ...req.query }, res, {
+        Model: Staff, fields, searchFields, queryPipeline,
+    })
 }
 
 module.exports = staffListQuery
