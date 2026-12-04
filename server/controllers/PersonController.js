@@ -15,21 +15,28 @@ const managedFields = [
 
 class PersonController extends Controller {
     constructor() {
-        super(Person)
+        const affiliationsLookup = { $lookup: {
+            from: 'institutions', localField: 'affiliations', foreignField: '_id', as: 'affiliations',
+            pipeline: [{ $project: { name: 1 } }],
+        } }
+        const auditUserLookups = ['createdBy', 'updatedBy'].flatMap(field => [
+            { $lookup: {
+                from: 'users', localField: field, foreignField: '_id', as: field,
+                pipeline: [{ $project: { firstName: 1, lastName: 1, username: 1, email: 1, photoUrl: 1 } }],
+            } },
+            { $unwind: { path: '$' + field, preserveNullAndEmptyArrays: true } },
+        ])
+        super(Person, {
+            // Detail and full index include audit users and current staff.
+            queryPipeline: [affiliationsLookup, ...auditUserLookups, ...Staff.personStaffPipeline()],
+        })
+
         this.path = 'person'
         this.managerRoles = [...manageRoles]
         this.supervisorRoles = [...readRoles]
         this.searchFields = [ 'lastName', 'firstName', 'email', 'affiliations.name', 'notes' ]
-        this.queryPipeline.push(...Staff.personStaffPipeline())
-        this.indexPipeline = [{
-            $lookup: {
-                from: "institutions",
-                localField: "affiliations",
-                foreignField: "_id",
-                as: "affiliations",
-                pipeline:[{$project:{name : 1}}]
-            }
-        }]
+        // The default index and picker search only join affiliations.
+        this.indexPipeline = [affiliationsLookup]
     }
 
     register(router) {

@@ -16,7 +16,7 @@ const { performQuery, escapeRegExp } = require('./collectionQuery')
  */
 
 class Controller {
-    constructor(Model=null) {
+    constructor(Model = null, { queryPipeline } = {}) {
         // every controller must define a unique path
         this.path = null
 
@@ -33,7 +33,7 @@ class Controller {
         this.Model = Model
 
         // the pipeline used in aggregate query of this.index
-        this.queryPipeline = []
+        this.queryPipeline = queryPipeline ?? []
 
         // the pipeline used in index and search endpoints; if not specified, 
         // this defaults to this.queryPipeline
@@ -59,8 +59,7 @@ class Controller {
 
         if (this.Model) {
             this.fields = Model._schema_info.properties
-            // inspect Model to add aggregation pipelines
-            this.add_fields_aggregations_from_model()
+            if (!queryPipeline) this.add_fields_aggregations_from_model()
         }
     }
 
