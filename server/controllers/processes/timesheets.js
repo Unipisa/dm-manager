@@ -3,9 +3,9 @@ const router = express.Router()
 const { ObjectId } = require('mongoose').Types
 
 const Timesheet = require('../../models/Timesheet')
-const TimesheetController = require('../TimesheetController')
+const { timesheetDetailPipeline } = require('../timesheetDetailPipeline')
 const { generateTimesheetPDF } = require('./timesheetPdfGenerator')
-const controller = new TimesheetController()
+const detailPipeline = timesheetDetailPipeline()
 const { log } = require('../middleware')
 
 // Helper: check if user can access a given timesheet
@@ -30,7 +30,7 @@ router.get('/', async (req, res) => {
 
     const pipeline = [
         { $match: { employee: new ObjectId(req.person._id) } },
-        ...controller.queryPipeline,
+        ...detailPipeline,
     ]
 
     const data = await Timesheet.aggregate(pipeline)
@@ -46,7 +46,7 @@ router.get('/:timesheetId', async (req, res) => {
     try {
         const pipeline = [
             { $match: { _id: new ObjectId(req.params.timesheetId) } },
-            ...controller.queryPipeline,
+            ...detailPipeline,
         ]
 
         const data = await Timesheet.aggregate(pipeline)
@@ -77,7 +77,7 @@ router.get('/:timesheetId/:year/:month', async (req, res) => {
     try {
         const pipeline = [
             { $match: { _id: new ObjectId(req.params.timesheetId) } },
-            ...controller.queryPipeline,
+            ...detailPipeline,
         ]
 
         const data = await Timesheet.aggregate(pipeline)
@@ -172,7 +172,7 @@ router.get('/:timesheetId/:year/:month/pdf', async (req, res) => {
     try {
         const pipeline = [
             { $match: { _id: new ObjectId(req.params.timesheetId) } },
-            ...controller.queryPipeline,
+            ...detailPipeline,
         ]
 
         const data = await Timesheet.aggregate(pipeline)

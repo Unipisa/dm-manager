@@ -4,6 +4,7 @@ const User = require('../models/User')
 const {log, requireSomeRole, requireUser, allowAnonymous} = require('./middleware') 
 
 const { performQuery, escapeRegExp } = require('./collectionQuery')
+const { unwindField, personLookup, grantLookup, userLookup } = require('./referenceLookups')
 
 /**
  * @class Controller
@@ -88,105 +89,12 @@ class Controller {
                     single = false
                     info = info[0]
                 }
-                const unwind = field => this.queryPipeline.push(
-                    {$unwind: {
-                        "path": '$'+field,
-                        "preserveNullAndEmptyArrays": true,
-                    }})
+                const unwind = field => this.queryPipeline.push(unwindField(field))
                 if (info.ref === 'Person') {
-                    this.queryPipeline.push(
-                        {$lookup: {
-                            from: "people",
-                            localField: field,
-                            foreignField: "_id",
-                            as: field,
-                            pipeline: [{ $project: {
-                                firstName: 1,
-                                lastName: 1,
-                                affiliations: 1,
-                                email: 1,
-                                phone: 1,
-                                personalPage: 1,
-                                affiliation: 1,
-                            }},{
-                                $sort: { 'lastName': 1 }
-                            },
-                            {$lookup: {
-                                from: "institutions",
-                                localField: "affiliations",
-                                foreignField: "_id",
-                                as: "affiliations",
-                                pipeline: [{ $project: {
-                                    name: 1,
-                                }}]
-                            }},
-                            {$lookup: {
-                                from: "staffs",
-                                localField: "_id",  
-                                foreignField: "person",
-                                as: "staffs",
-                                pipeline: [ 
-                                    { $match: 
-                                        { $expr: 
-                                            { $and: [ 
-                                                { $or: [ 
-                                                    { $eq: [ "$endDate", null ] },
-                                                    { $gte: [ "$endDate", "$$NOW" ] }
-                                                ]}, 
-                                                { $or: [
-                                                    { $eq: [ "$startDate", null ] },
-                                                    { $lte: [ "$startDate", "$$NOW" ] }
-                                                ]
-                                                }]}}
-                                    }, 
-                                    { $project: {
-                                        qualification: 1,
-                                        isInternal: 1
-                                    }
-                                }]
-                            }},
-                            ],
-                        }},
-                    )
+                    this.queryPipeline.push(personLookup(field))
                     if (single) unwind(field)
                 } else if (info.ref === 'Grant') {
-                    this.queryPipeline.push(
-                        {$lookup: {
-                            from: "grants",
-                            localField: field,
-                            foreignField: "_id",
-                            as: field,
-                            pipeline: [
-                                { $project: {
-                                    identifier: 1,
-                                    name: 1,
-                                    startDate: 1,
-                                    endDate: 1,
-                                    localCoordinator: 1,
-                                    CUP: 1,
-                                }},
-                                { $lookup: {
-                                    from: "people",
-                                    localField: "localCoordinator",
-                                    foreignField: "_id",
-                                    as: "localCoordinator",
-                                    pipeline: [
-                                        { $project: {
-                                            firstName: 1,
-                                            lastName: 1,
-                                            email: 1,
-                                            affiliations: 1,
-                                        }},
-                                        { $sort: { lastName: 1 } }
-                                    ]
-                                }},
-                                { $unwind: {
-                                    path: "$localCoordinator",
-                                    preserveNullAndEmptyArrays: true
-                                }}
-                            ],
-                        }},
-                    )
+                    this.queryPipeline.push(grantLookup(field))
                     if (single) unwind(field)
                 } else if (info.ref === 'Institution') {
                     this.queryPipeline.push(
@@ -202,21 +110,7 @@ class Controller {
                     )
                     if (single) unwind(field)
                 } else if (info.ref === 'User') {
-                    this.queryPipeline.push(
-                        {$lookup: {
-                            from: "users",
-                            localField: field,
-                            foreignField: "_id",
-                            as: field,
-                            pipeline: [{ $project: {
-                                firstName: 1,
-                                lastName: 1,
-                                username: 1,
-                                email: 1,
-                                photoUrl: 1,
-                            }}]
-                        }},
-                    )
+                    this.queryPipeline.push(userLookup(field))
                     if (single) unwind(field)
                 } else if (info.ref === 'Room') {
                     this.queryPipeline.push(

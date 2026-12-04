@@ -2,10 +2,11 @@ const Timesheet = require('../models/Timesheet')
 const Controller = require('./Controller')
 const { ObjectId } = require('mongoose').Types
 const { isItalianHoliday } = require('./processes/italianHolidays')
+const { timesheetDetailPipeline } = require('./timesheetDetailPipeline')
 
 class TimesheetController extends Controller {
     constructor() {
-        super(Timesheet)
+        super(Timesheet, { queryPipeline: timesheetDetailPipeline() })
         this.path = 'timesheet'
         this.searchFields = ['employee.lastName', 'employee.firstName']
 
