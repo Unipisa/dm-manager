@@ -18,7 +18,7 @@ export default class Thesis extends Model {
             'un oggetto': "una tesi", 
         }
         this.indexDefaultFilter = {'_sort': '-date', '_limit': 10}
-        this.managerRoles = ['admin', 'thesis-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'date': "data",
             'person': "persona",

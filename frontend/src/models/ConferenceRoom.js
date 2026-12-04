@@ -14,7 +14,7 @@ export default class ConferenceRoom extends Model {
             'un oggetto': "una aula per conferenza", 
         }
         this.ModelName = 'ConferenceRoom'
-        this.managerRoles = ['admin', 'conference-room-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'name': 'Nome',
             'room': 'Stanza',

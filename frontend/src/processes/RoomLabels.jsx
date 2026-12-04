@@ -127,7 +127,7 @@ function Display({roomLabel, onSave}) {
 function RoomsTable({onClick, onDone, onDelete, data, columns=['number','names','createdBy']}) {
     const engine = useEngine()
     // visibility of manager elements
-    const visibility = (onDone || onDelete) &&  engine.user.hasSomeRole('admin', '/process/roomLabels', 'room-manager') ? "visible" : "hidden"
+    const visibility = (onDone || onDelete) && engine.user.hasSomeRole('admin', '/process/roomLabels') ? "visible" : "hidden"
 
     if (data.length === 0) return <p>nessuno</p>
 

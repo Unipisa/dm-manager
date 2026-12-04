@@ -28,7 +28,7 @@ export function SelectPeopleBlock({ people, setPeople, prefix}) {
         </div>
 }
 
-export function SelectPersonBlock({ title, person, setPerson, onFocus, done, prefix, canEdit, canChange, canCancel, onRemove, onCancel}) {
+export function SelectPersonBlock({ title, person, setPerson, done, prefix, canEdit, canChange, canCancel, onRemove, onCancel}) {
     // input dell'utente
     const [lastName, setLastName] = useState('')
     const [firstName, setFirstName] = useState('')
@@ -185,8 +185,6 @@ export function SelectPersonBlock({ title, person, setPerson, onFocus, done, pre
 
     function diff() {
         const patch = {}
-        if (person?.lastName !== lastName) patch.lastName = lastName
-        if (person?.firstName  !== firstName) patch.firstName = firstName
         if (person?.email !== email) patch.email = email
         if (person?.affiliations?.map(_ => _._id).join(',') !== affiliations.map(_ => _._id).join(',')) patch.affiliations = affiliations.map(_ => _._id)
         if (Object.keys(patch).length === 0) return null
@@ -235,7 +233,6 @@ export function SelectPersonBlock({ title, person, setPerson, onFocus, done, pre
         setEmail(person.email)
         setAffiliations([...person.affiliations])
         setMode('update')
-        onFocus()
     }
 
     function change() {

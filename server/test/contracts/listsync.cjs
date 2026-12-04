@@ -20,7 +20,7 @@ const contracts = [
     // Configuration in use until the source is switched to the URL above.
     {
         name: 'current collaborators with their email (generic staff endpoint, token)',
-        roles: ['staff-supervisor'],
+        roles: ['supervisor'],
         path: () => '/api/v0/staff?_sort=person&qualification__in=Collaboratore&startDate__lt_or_null=today&endDate__gt_or_null=today',
         check(body, fx) {
             assert.deepEqual(body.data.map(staff => staff.person.email), [fx.people.bruno.email])

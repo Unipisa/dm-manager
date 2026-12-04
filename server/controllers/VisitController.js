@@ -6,8 +6,7 @@ class VisitController extends Controller {
     constructor() {
         super(Visit)
         this.path = 'visit'
-        this.managerRoles.push('visit-manager')
-        this.supervisorRoles.push('visit-manager', 'visit-supervisor')
+        this.supervisorRoles.push('visit-supervisor')
         this.searchFields = [ 'person.lastName', 'person.firstName', 'affiliations.name' ]
 
         // inserisce tutte le assegnazioni

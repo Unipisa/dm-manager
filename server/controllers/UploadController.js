@@ -7,11 +7,11 @@ const { createdBy } = require('../models/Model');
 const { hasSomeRole } = require('./middleware');
 
 // Logged-in users upload attachments from the application forms; bearer
-// tokens (e.g. tools/upload-documents.js) need a document management role.
+// tokens (e.g. tools/upload-documents.js) need the admin role.
 function requireUploader(req, res, next) {
-    if (req.user || hasSomeRole(req, 'admin', 'document-manager')) return next()
+    if (req.user || hasSomeRole(req, 'admin')) return next()
     if (req.roles?.length) {
-        return res.status(403).send({ error: "some role in [admin, document-manager] required to upload files" })
+        return res.status(403).send({ error: "admin role required to upload files with a token" })
     }
     res.status(401).send({ error: "not logged in" })
 }

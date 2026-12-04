@@ -52,8 +52,6 @@ class FormController extends Controller {
     constructor() {
         super(Form)
         this.path = 'form'
-        this.managerRoles.push('form-manager')
-        this.supervisorRoles.push('form-manager', 'form-supervisor')
         this.searchFields = [ 'name', 'text' ]
 
         this.fillPath = 'fill'

@@ -6,8 +6,6 @@ class StaffController extends Controller {
     constructor() {
         super(Staff)
         this.path = 'staff'
-        this.managerRoles.push('staff-manager')
-        this.supervisorRoles.push('staff-manager', 'staff-supervisor')
         this.searchFields = [ 'qualification', 'person.lastName', 'person.firstName', 'person.affiliations.name']
 
         // inserisce tutte le assegnazioni

@@ -6,10 +6,8 @@ class RoomController extends Controller {
     constructor() {
         super(Room)
         this.path = 'room'
-        this.managerRoles.push('room-manager')
-        this.supervisorRoles.push('room-manager', 'room-supervisor', 'assignment-manager', 'assignment-supervisor')
+        this.createRoles = this.managerRoles
         this.searchFields = ['code', 'notes', 'description', 'roomAssignments.person.lastName', 'roomAssignments.person.firstName']
-        this.searchRoles = ['room-manager', 'room-supervisor', 'assignment-manager']
 
         // inserisce le assegnazioni
         this.queryPipeline.push(

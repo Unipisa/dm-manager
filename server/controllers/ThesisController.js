@@ -5,8 +5,6 @@ class ThesisController extends Controller {
     constructor() {
         super(Thesis)
         this.path = 'thesis'
-        this.managerRoles.push('thesis-manager')
-        this.supervisorRoles.push('thesis-manager', 'thesis-supervisor')
         this.searchFields = ['title', 'SSD', 'date', 'person.lastName', 'person.firstName' ]
 //        this.indexPipeline = [
 //            {

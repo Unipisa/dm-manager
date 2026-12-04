@@ -33,11 +33,8 @@ class Controller {
         // roles which have read access
         this.supervisorRoles = ['admin', 'supervisor']
 
-        // roles which can make a simple search on this model
-        this.searchRoles = ['admin', 'supervisor']
-
-        // Override for models whose creation must not inherit search permissions.
-        this.createRoles = null
+        // Existing selectors can create references while editing another model.
+        this.createRoles = ['admin', 'supervisor']
 
         // the mongoose Model of the managed objects
         this.Model = Model
@@ -652,11 +649,11 @@ class Controller {
     register(router) {
         return [
             this.register_path(router, 'get', `/${this.path}/Model`, 
-                this.searchRoles, 
+                ['admin', 'supervisor'],
                 (req, res) => this.getModel(req, res)),
     
             this.register_path(router, 'get', `/${this.path}/search/`,
-                this.searchRoles,
+                ['admin', 'supervisor'],
                 (req, res) => this.search(req, res)),
 
             this.register_path(router, 'get', `/${this.path}/:id`, 
@@ -668,10 +665,7 @@ class Controller {
                 (req, res) => this.index(req, res)),
 
             this.register_path(router, 'put', `/${this.path}`, 
-                this.createRoles ?? this.managerRoles.concat(this.searchRoles),
-                // By default, searchRoles can create new objects, to enable
-                // related object-managers to create references
-                // to this object (as in ObjectInput)
+                this.createRoles,
                 (req, res) => this.put(req, res)),
 
             this.register_path(router, 'patch', `/${this.path}/:id`, 

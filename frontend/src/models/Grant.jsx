@@ -17,7 +17,7 @@ export default class Grant extends Model {
             'un oggetto': "un grant", 
         }
         this.indexDefaultFilter = {'_sort': '-startDate', '_limit': 10}
-        this.managerRoles = ['admin', 'grant-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'startDate': "dal",
             'endDate': "al",

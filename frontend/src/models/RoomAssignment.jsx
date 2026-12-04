@@ -16,7 +16,7 @@ export default class RoomAssignment extends Model {
         }
         this.ModelName = 'RoomAssignment'
         this.indexDefaultFilter = {'_sort': '-startDate', '_limit': 10}
-        this.managerRoles = ['admin', 'assignment-manager'] 
+        this.managerRoles = ['admin']
         this.columns = {
             'startDate': "dal",
             'endDate': "al",

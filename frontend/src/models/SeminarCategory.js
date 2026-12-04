@@ -14,7 +14,7 @@ export default class SeminarCategory extends Model {
             'un oggetto': "un ciclo di seminari", 
         }
         this.ModelName = 'SeminarCategory'
-        this.managerRoles = ['admin', 'seminar-category-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'name': 'Nome',
             'label': 'Label',

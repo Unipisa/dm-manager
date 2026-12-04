@@ -5,8 +5,6 @@ class RoomAssignmentController extends Controller {
     constructor() {
         super(RoomAssignment)
         this.path = 'roomAssignment'
-        this.managerRoles.push('assignment-manager')
-        this.supervisorRoles.push('assignment-manager', 'assignment-supervisor')
         this.searchFields = ['room.code', 'person.lastName', 'person.firstName']
         this.indexPipeline = [
             {

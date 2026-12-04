@@ -6,8 +6,6 @@ class EventPhdCourseController extends Controller {
     constructor() {
         super(EventPhdCourse)
         this.path = 'event-phd-course'
-        this.managerRoles.push('event-phd-course-manager')
-        this.supervisorRoles.push('event-phd-course-manager', 'event-phd-course-supervisor')
 
         this.searchFields = [ 'title', 'phd', 'startDate', 'endDate', 'lecturers.firstName', 'lecturers.lastName' ]
 

@@ -3,7 +3,28 @@ const { ObjectId } = require('mongoose').Types
 const { escapeRegExp } = require('../Controller')
 const Person = require('../../models/Person')
 const Institution = require('../../models/Institution')
-const PersonController = require('../PersonController')
+const { requireSomeRole } = require('../middleware')
+const { selectPersonFields, createPerson, updatePerson } = require('../personWrites')
+
+const processCreateFields = ['firstName', 'lastName', 'email', 'affiliations']
+const processUpdateFields = ['email', 'affiliations']
+const processResponseFields = ['_id', ...processCreateFields]
+// Mounted under /process, behind requirePathPermissions. Writes are made by
+// the signed-in user completing the process form.
+const requireProcessUser = requireSomeRole('@any-logged-user')
+
+function processPayload(req, res, fields) {
+    const payload = selectPersonFields(req.body, fields)
+    if (!payload || Object.keys(req.body).length === 0) {
+        res.status(400).send({ error: 'Expected person fields' })
+        return null
+    }
+    if (Object.keys(req.body).some(field => !fields.includes(field))) {
+        res.status(403).send({ error: 'This process cannot write those person fields' })
+        return null
+    }
+    return payload
+}
 
 /**
  * 
@@ -127,15 +148,29 @@ module.exports = (router) => {
         return res.json({ data: persons })
     })
 
-    router.post('/person', async (req, res) => {
-        const controller = new PersonController()
-        await controller.put(req, res)
+    router.post('/person', requireProcessUser, async (req, res) => {
+        const payload = processPayload(req, res, processCreateFields)
+        if (!payload) return
+
+        try {
+            const person = await createPerson(req, payload)
+            return res.send(selectPersonFields(person.toObject(), processResponseFields))
+        } catch (error) {
+            return res.status(400).send({ error: error.message })
+        }
     })
 
-    router.patch('/person/:_id', async (req, res) => {
-        const id = req.params._id
-        const controller = new PersonController()
-        await controller.patch(req, res, id)
+    router.patch('/person/:_id', requireProcessUser, async (req, res) => {
+        const payload = processPayload(req, res, processUpdateFields)
+        if (!payload) return
+
+        try {
+            const person = await updatePerson(req, req.params._id, payload)
+            if (!person) return res.status(404).send({ error: 'Person not found' })
+            return res.send(selectPersonFields(person.toObject(), processResponseFields))
+        } catch (error) {
+            return res.status(400).send({ error: error.message })
+        }
     })
 
     router.get('/institution/search', async (req, res) => {

@@ -15,7 +15,7 @@ export default class FormData extends Model {
         }
         this.ModelName = 'FormData'
         this.indexDefaultFilter = {'_sort': 'updatedAt', '_limit': 10}
-        this.managerRoles = ['admin','form-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'name': 'nome',
             'updatedAt': "modificato",

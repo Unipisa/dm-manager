@@ -16,7 +16,7 @@ export default class Room extends Model {
         }
         this.ModelName = 'Room'
         this.indexDefaultFilter = {'_sort': 'code', '_limit': 10}
-        this.managerRoles = ['admin','room-manager']
+        this.managerRoles = ['admin']
         this.columns = {
             'code': 'codice',
             'number': "numero",

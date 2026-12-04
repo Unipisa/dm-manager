@@ -44,7 +44,7 @@ export default class Document extends Model {
             'un oggetto': "un documento",
         }
         this.ModelName = 'Document'
-        this.managerRoles = ['admin', 'document-manager']
+        this.managerRoles = ['admin']
         this.indexDefaultFilter = {'_sort': 'name', '_limit': 10}
         this.columns = {
             'name': "nome",

@@ -14,7 +14,7 @@ export default class Person extends Model {
             'un oggetto': "una persona", 
         }
         this.ModelName = 'Person'
-        this.managerRoles = ['admin', 'person-manager']
+        this.managerRoles = ['admin']
         this.indexDefaultFilter = {'_sort': 'lastName', '_limit': 10}
         this.columns = {
             'lastName': "cognome",

@@ -11,8 +11,6 @@ class DocumentController extends Controller {
     constructor() {
         super(Document)
         this.path = 'document'
-        this.managerRoles.push('document-manager')
-        this.supervisorRoles.push('document-manager', 'document-supervisor')
         this.searchFields = [ 'name', 'access_codes' ]
     }
 

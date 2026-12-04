@@ -5,8 +5,6 @@ class EventSeminarController extends Controller {
     constructor() {
         super(EventSeminar)
         this.path = 'event-seminar'
-        this.managerRoles.push('event-seminar-manager')
-        this.supervisorRoles.push('event-seminar-manager', 'event-seminar-supervisor')
 
         this.searchFields = ['title', 'startDatetime', 'speakers.firstName', 'speakers.lastName', 'category.name' ]
         this.indexPipeline = [

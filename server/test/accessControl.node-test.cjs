@@ -1,6 +1,6 @@
 // Password hashes are never returned by the API, tokens can only be
 // created with roles the creator holds, and files can only be uploaded by
-// logged-in users or document tokens. Runs the real application against an
+// logged-in users or admin tokens. Runs the real application against an
 // in-memory MongoDB (see test/support/contractServer.cjs).
 
 const assert = require('node:assert/strict')
@@ -74,6 +74,39 @@ describe('user password hashes', () => {
     })
 })
 
+describe('CRUD and process roles', () => {
+    test('room search uses the generic read roles and room creation is restricted to admin', async () => {
+        for (const role of ['admin', 'supervisor']) {
+            const search = await api.request('GET', '/api/v0/room/search?q=studio', { roles: [role] })
+            assert.equal(search.status, 200, search.text)
+        }
+        for (const role of ['supervisor', 'room-manager', '/process/planimetrie']) {
+            const create = await api.request('PUT', '/api/v0/room', { roles: [role], body: { code: 'not-created' } })
+            assert.equal(create.status, 403, create.text)
+        }
+    })
+
+    test('visit-supervisor retains access to the visit list with a production-style session', async () => {
+        const cookie = await api.loginAs('visit-reader', ['visit-supervisor'])
+        const list = await api.request('GET', '/api/v0/visit', { cookie })
+        assert.equal(list.status, 200, list.text)
+        const write = await api.request('PUT', '/api/v0/visit', { cookie, body: {} })
+        assert.equal(write.status, 403, write.text)
+    })
+
+    test('the room labels process can write without a CRUD role', async () => {
+        const cookie = await api.loginAs('room-label-process', ['/process/roomLabels'])
+        const body = { names: ['Test Name'], number: '101' }
+        const created = await api.request('POST', '/api/v0/process/roomLabels', { cookie, body })
+        assert.equal(created.status, 200, created.text)
+        const list = await api.request('GET', '/api/v0/process/roomLabels', { cookie })
+        assert.equal(list.status, 200, list.text)
+        assert.ok(list.body.data.some(label => label.number === body.number))
+        const crudWrite = await api.request('PUT', '/api/v0/roomLabel', { cookie, body })
+        assert.equal(crudWrite.status, 403, crudWrite.text)
+    })
+})
+
 describe('token creation', () => {
     const Token = () => require('../models/Token')
 
@@ -140,8 +173,8 @@ describe('file upload', () => {
         assert.equal(written, 0)
     })
 
-    test('is refused to tokens without a document role', async () => {
-        for (const roles of [['room-manager'], ['/process/planimetrie']]) {
+    test('is refused to tokens without the admin role', async () => {
+        for (const roles of [['supervisor'], ['/process/planimetrie'], ['document-manager']]) {
             const { res, stored, written } = await attempt({ roles }, `token-${roles[0]}.pdf`)
             assert.equal(res.status, 403, `${roles} -> ${res.status}`)
             assert.equal(stored, 0)
@@ -149,9 +182,9 @@ describe('file upload', () => {
         }
     })
 
-    test('is allowed to any logged-in user and to document tokens', async () => {
+    test('is allowed to any logged-in user and to admin tokens', async () => {
         const cookie = await api.loginAs('form-user', [])
-        for (const [options, filename] of [[{ cookie }, 'form.pdf'], [{ roles: ['document-manager'] }, 'tool.pdf'], [{ roles: ['admin'] }, 'admin.pdf']]) {
+        for (const [options, filename] of [[{ cookie }, 'form.pdf'], [{ roles: ['admin'] }, 'admin.pdf']]) {
             const { res, stored, written } = await attempt(options, filename)
             assert.equal(res.status, 200, `${filename} -> ${res.status} ${res.text}`)
             assert.equal(stored, 1)

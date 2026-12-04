@@ -98,9 +98,10 @@ session (stored in MongoDB) → passport (local password + optional UniPi OAuth2
 - `server/controllers/middleware.js` provides `requireUser`, `requireSomeRole(...)`,
   `requirePathPermissions` (role prefix must match the URL; used for every
   `/process/*` route), `allowAnonymous`, and `log(req, was, will)` for the audit log.
-- `admin` passes every check. Typical role names: `<model>-manager` (write),
-  `<model>-supervisor` (read), `notify/<topic>` (email notifications),
-  `disguised-admin` (admin impersonating a role via `POST /impersonate`).
+- The generic CRUD uses the `admin` and `supervisor` roles, with
+  `visit-supervisor` for visit reads. Process roles use `/process/...` and
+  email subscriptions use `notify/<topic>`. `disguised-admin` marks an admin
+  impersonating a role via `POST /impersonate`.
 - Authorization is security-sensitive: when changing it, add tests covering
   both allowed and denied cases.
 
@@ -120,14 +121,17 @@ session (stored in MongoDB) → passport (local password + optional UniPi OAuth2
 ### Generic CRUD controllers (`server/controllers/*Controller.js`)
 
 - Subclass `server/controllers/Controller.js`, set `this.path`, and adjust
-  `managerRoles` (write), `supervisorRoles` (read), `searchRoles`, `createRoles`,
+  `managerRoles` (update/delete), `supervisorRoles` (read), `createRoles`,
   `searchFields`, `queryPipeline` / `indexPipeline` as needed. Then add the
   controller to the list in `server/api.js`.
 - The base class registers `GET /<path>/Model`, `GET /<path>/search/`,
   `GET /<path>/:id`, `GET /<path>` (filter/sort/paginate via query params),
   `PUT /<path>` (create), `PATCH /<path>/:id`, `DELETE /<path>/:id`, logging
-  every mutation. Note that by default `searchRoles` may also create objects
-  (`PUT`); set `createRoles` to restrict it (see `UserController`).
+  every mutation. Schema and search routes accept `admin` and `supervisor`.
+  Creation has its own role list, which defaults to `admin` and `supervisor`
+  for inline reference selectors. `UserController` and `RoomController`
+  restrict creation to `admin`. `VisitController` also grants read access to
+  the production `visit-supervisor` role.
 - `$lookup` stages for `ref: 'Person' | 'Grant' | 'Institution' | 'User' | 'Room' | ...`
   fields are added automatically from the schema.
 - Whitelist writable fields when a model contains sensitive data (see
@@ -236,7 +240,7 @@ restricted to sessions (no bearer tokens) or replaced by processes.
 | `GET /group/:id` | WordPress `[dm_manager_group_cards]` (34 pages) | widget `PeopleCards group_id=...` (`public/group/:id`) |
 | `GET /person/:id` | WordPress `[dm_manager_person_card]` (11 pages) | widget `PeopleCards person_id=...` (`public/person/:id`) |
 | `GET /event-phd-course/:id` | WordPress `[phd_course_detail]` (`/phd-hpsc/`) | widget `Course` (`public/course/:id`) |
-| `GET`, `PUT /document` | `tools/upload-documents.js` | a document import process, or keep with the `document-manager` token |
+| `GET`, `PUT /document` | `tools/upload-documents.js` (admin token) | a document import process |
 
 Once the WordPress shortcodes are replaced in the pages, the theme no longer
 needs `DM_MANAGER_TOKEN`, and the unused shortcodes can be removed from it.

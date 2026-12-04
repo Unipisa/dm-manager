@@ -8,7 +8,7 @@ const path = require('node:path')
 const { expectPaths } = require('../support/contractAssertions.cjs')
 const { isoDay } = require('../support/contractFixtures.cjs')
 
-const ROLES = ['document-manager']
+const ROLES = ['admin']
 const PDF = Buffer.from('%PDF-1.4\n% contract test\n%%EOF\n')
 
 const contracts = [

@@ -7,8 +7,6 @@ class TimesheetController extends Controller {
     constructor() {
         super(Timesheet)
         this.path = 'timesheet'
-        this.managerRoles.push('timesheet-manager')
-        this.supervisorRoles.push('timesheet-manager', 'timesheet-supervisor')
         this.searchFields = ['employee.lastName', 'employee.firstName']
 
         this.indexPipeline = [

@@ -15,10 +15,8 @@ const assert = require('node:assert/strict')
 const { expectPaths, byId, expectIds } = require('../support/contractAssertions.cjs')
 const { isoDay } = require('../support/contractFixtures.cjs')
 
-// Minimal roles of the WordPress token.
-const ROLES = [
-    'staff-supervisor', 'visit-supervisor', 'group-supervisor', 'person-supervisor', 'event-phd-course-supervisor',
-]
+// The existing generic read endpoints accept the supervisor role used in production.
+const ROLES = ['supervisor']
 
 const CURRENT = 'startDate__lte_or_null=today&endDate__gte_or_null=today'
 
