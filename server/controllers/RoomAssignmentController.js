@@ -1,48 +1,13 @@
 const RoomAssignment = require('../models/RoomAssignment')
 const Controller = require('./Controller')
+const { roomAssignmentSearchFields, roomAssignmentIndexPipeline, roomAssignmentDetailPipeline } = require('./roomQueries')
 
 class RoomAssignmentController extends Controller {
     constructor() {
-        super(RoomAssignment)
+        super(RoomAssignment, { queryPipeline: roomAssignmentDetailPipeline() })
         this.path = 'roomAssignment'
-        this.searchFields = ['room.code', 'person.lastName', 'person.firstName']
-        this.indexPipeline = [
-            {
-                $lookup: {
-                    from: "people",
-                    localField: "person",
-                    foreignField: "_id",
-                    as: "person",
-                    pipeline: [
-                        { $project: { firstName: 1, lastName: 1 } },
-                        { $sort: { lastName: 1 } }
-                    ]
-                }
-            },
-            {
-                $unwind: {
-                    path: "$person",
-                    preserveNullAndEmptyArrays: true
-                }
-            },
-            {
-                $lookup: {
-                    from: "rooms",
-                    localField: "room",
-                    foreignField: "_id",
-                    as: "room",
-                    pipeline: [
-                        { $project: { code: 1 } }
-                    ]
-                }
-            },
-            {
-                $unwind: {
-                    path: "$room",
-                    preserveNullAndEmptyArrays: true
-                }
-            }
-        ]
+        this.searchFields = [...roomAssignmentSearchFields]
+        this.indexPipeline = roomAssignmentIndexPipeline()
     }
 }
 

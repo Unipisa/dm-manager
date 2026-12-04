@@ -53,4 +53,11 @@ function userLookup(field) {
     } }
 }
 
-module.exports = { unwindField, personLookup, grantLookup, userLookup }
+function roomLookup(field) {
+    return { $lookup: {
+        from: 'rooms', localField: field, foreignField: '_id', as: field,
+        pipeline: [{ $project: { code: 1, number: 1, floor: 1, building: 1 } }],
+    } }
+}
+
+module.exports = { unwindField, personLookup, grantLookup, userLookup, roomLookup }

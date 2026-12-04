@@ -4,7 +4,7 @@ const User = require('../models/User')
 const {log, requireSomeRole, requireUser, allowAnonymous} = require('./middleware') 
 
 const { performQuery, escapeRegExp } = require('./collectionQuery')
-const { unwindField, personLookup, grantLookup, userLookup } = require('./referenceLookups')
+const { unwindField, personLookup, grantLookup, userLookup, roomLookup } = require('./referenceLookups')
 
 /**
  * @class Controller
@@ -113,19 +113,7 @@ class Controller {
                     this.queryPipeline.push(userLookup(field))
                     if (single) unwind(field)
                 } else if (info.ref === 'Room') {
-                    this.queryPipeline.push(
-                        {$lookup: {
-                            from: "rooms",
-                            localField: field,
-                            foreignField: "_id",
-                            as: field,
-                            pipeline: [{ $project: {
-                                code: 1,
-                                number: 1,
-                                floor: 1,
-                                building: 1,
-                            }}]
-                        }})
+                    this.queryPipeline.push(roomLookup(field))
                     if (single) unwind(field)
                 } else if (info.ref === 'ConferenceRoom') {
                     this.queryPipeline.push(
