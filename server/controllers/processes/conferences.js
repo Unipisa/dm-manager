@@ -5,9 +5,8 @@ const { ObjectId } = require('mongoose').Types
 const EventConference = require('../../models/EventConference')
 const Person = require('../../models/Person')
 
-const InstitutionController = require('../InstitutionController')
 const EventConferenceController = require('../EventConferenceController')
-const GrantController = require('../GrantController')
+const { searchEventGrants } = require('../grantQueries')
 const controller = new EventConferenceController()
 const {log} = require('../middleware')
 const { notify } = require('../../models/Notification')
@@ -235,20 +234,7 @@ router.put('/save', async (req, res) => {
     }
 })
 
-router.get('/institution/search', async (req, res) => {
-    const controller = new InstitutionController()
-    await controller.search(req, res)
-})
-
-router.put('/institution', async (req, res) => {
-    const controller = new InstitutionController()
-    await controller.put(req, res)
-})
-
-router.get('/grant/search', async (req, res) => {
-    const controller = new GrantController()
-    await controller.search(req, res)
-})
+router.get('/grant/search', searchEventGrants)
 
 
 module.exports = router

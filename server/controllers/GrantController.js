@@ -1,11 +1,12 @@
 const Grant = require('../models/Grant')
 const Controller = require('./Controller')
+const { grantDetailPipeline, grantSearchFields } = require('./grantQueries')
 
 class GrantController extends Controller {
     constructor() {
-        super(Grant)
+        super(Grant, { queryPipeline: grantDetailPipeline() })
         this.path = 'grant'
-        this.searchFields = ['name', 'identifier', 'projectType', 'pi.lastName', 'pi.firstName']
+        this.searchFields = [...grantSearchFields]
 //        this.indexPipeline = [
 //            {
 //                $lookup: {
