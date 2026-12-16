@@ -227,13 +227,15 @@ export function ImageInput({ value, setValue, accept }) {
     return <AttachmentInput id={id} value={value} setValue={setValue} image={true} accept={accept} />
 }
 
-export function NumberInput({ value, setValue }) {
+export function NumberInput({ value, setValue, min, step }) {
     const id = useInputId()
 
     return <input 
         className="form-control col-sm-10"
         id={ id } 
         type="number"
+        min={min}
+        step={step}
         value={ value===null ? "" : value } 
         onChange={ (evt) => {setValue(evt.target.value)} }
     />

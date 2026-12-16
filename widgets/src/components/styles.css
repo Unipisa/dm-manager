@@ -449,12 +449,17 @@
     padding: 1rem;
 }
 
-.dm-course-list .dm-course-period {
+.dm-course-list .dm-course-timing {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.dm-course-list .dm-course-timing p {
     margin: 0;
     line-height: 1.6;
 }
 
-.dm-course-list .dm-course-period > i,
+.dm-course-list .dm-course-timing p > i,
 .dm-course-list .dm-course-lessons i {
     color: #003c71;
 }

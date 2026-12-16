@@ -33,6 +33,7 @@ const eventPhdCourseSchema = new Schema({
     },
     startDate,
     endDate,
+    duration: { type: Number, label: 'Durata (ore)', min: 0 },
     activationStatus: {
         type: String,
         label: 'Attivazione',

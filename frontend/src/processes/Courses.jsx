@@ -105,7 +105,7 @@ function Course({course, onDelete, variant}) {
         </Card.Header>
         <Card.Body>
             <strong>Titolo</strong>: {course.title} <br></br>
-            <strong>Phd</strong>: {course.phd}<br></br>
+            <strong>PhD</strong>: {course.phd}<br></br>
             <strong>Data inizio</strong>: {formatDate(course.startDate, false)}<br></br>
             <strong>Data fine</strong>: {formatDate(course.endDate, false)}<br></br>
             <div className="mt-2 d-flex flex-row justify-content-end">                        

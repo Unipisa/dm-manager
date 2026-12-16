@@ -11,7 +11,7 @@ import { formatDate, formatTime, getManageURL, getDMURL, isEnglish } from '../ut
 import { PersonCardContent } from './PersonCard';
 import './styles.css';
 
-export function CourseList({ from, to, phd, show_activation_filter = false }) {
+export function CourseList({ from, to, phd, show_activation_filter = false, en: english }) {
     const [confirmedOnly, setConfirmedOnly] = useState(false);
     if (from === undefined || to === undefined) {
         return <div>Please specify both 'from' and 'to' in order to show the list of courses</div>;
@@ -32,7 +32,8 @@ export function CourseList({ from, to, phd, show_activation_filter = false }) {
         return <Loading widget="Lista dei corsi" error={error}></Loading>;
     }
 
-    const en = isEnglish();
+    const en = isEnglish(english);
+    const durationFormat = new Intl.NumberFormat(en ? 'en-US' : 'it-IT', { maximumSignificantDigits: 21 });
     const fallCourses = [];
     const springCourses = [];
     const noDateCourses = [];
@@ -64,6 +65,9 @@ export function CourseList({ from, to, phd, show_activation_filter = false }) {
 
     const renderCourses = (courses) => {
         return courses.map(course => {
+            const showPeriod = course.startDate && course.endDate &&
+                new Date(course.startDate).getTime() !== new Date(course.endDate).getTime();
+            const showDuration = course.duration != null;
             const lecturerCards = course.lecturers.map(lecturer => {
                 const showAffiliations = lecturer.affiliations && lecturer.affiliations.length > 0 && 
                     !lecturer.affiliations.some(affiliation => affiliation._id === '641b8b0b840928dc5b8da2e3');
@@ -104,13 +108,20 @@ export function CourseList({ from, to, phd, show_activation_filter = false }) {
                             <h5 className="dm-course-section-title">{course.lecturers.length === 1 ? 'Lecturer' : 'Lecturers'}</h5>
                             <div className="dm-people-cards dm-course-lecturers">{lecturerCards}</div>
                         </section>
-                        {course.startDate && course.endDate &&
-                        new Date(course.startDate).getTime() !== new Date(course.endDate).getTime() && (
-                        <section>
-                            <h5 className="dm-course-section-title">Period</h5>
-                            <p className="dm-course-period"><i className="far fa-calendar-alt fa-fw" aria-hidden="true"></i>{' '}From {formatDate(course.startDate, 'en-US')} to {formatDate(course.endDate, 'en-US')}</p>
-                        </section>
-                        )}
+                        {(showPeriod || showDuration) && <div className="dm-course-timing">
+                            {showPeriod && <section>
+                                <h5 className="dm-course-section-title">Period</h5>
+                                <p><i className="far fa-calendar-alt fa-fw" aria-hidden="true"></i>{' '}
+                                    From {formatDate(course.startDate, 'en-US')} to {formatDate(course.endDate, 'en-US')}
+                                </p>
+                            </section>}
+                            {showDuration && <section>
+                                <h5 className="dm-course-section-title">{en ? 'Duration (hours)' : 'Durata (ore)'}</h5>
+                                <p><i className="far fa-clock fa-fw" aria-hidden="true"></i>{' '}
+                                    {durationFormat.format(course.duration)}
+                                </p>
+                            </section>}
+                        </div>}
                         {lessons}
                         <section className="dm-course-description">
                             <h5 className="dm-course-section-title">Description</h5>

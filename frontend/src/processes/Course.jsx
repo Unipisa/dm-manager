@@ -11,7 +11,7 @@ import 'katex/dist/katex.min.css'
 import { formatDate } from '../components/DatetimeInput'
 import { InputRow, DateInput, NumberInput, SelectInput, StringInput, TextInput } from '../components/Input'
 import LessonsEditor, { LessonFormFields } from '../components/LessonsEditor'
-import CourseActivationStatus, { formatActivationStatus } from '../components/CourseActivationStatus'
+import CourseActivationStatus from '../components/CourseActivationStatus'
 import { PrefixProvider } from './PrefixProvider'
 import Loading from '../components/Loading'
 import { setter, useEngine } from '../Engine'
@@ -388,6 +388,7 @@ export function CourseDetailsBlock({ onCompleted, data, setData, change, active,
         if (!data.startDate) return "Inserire la data di inizio del corso"
         if (!data.endDate) return "Inserire la data di fine del corso"
         if (new Date(data.startDate) > new Date(data.endDate)) return "Data di fine anteriore alla data di inizio"
+        if (data.duration < 0) return "Inserire una durata del corso maggiore o uguale a zero"
         if (!data.lecturers || data.lecturers.length === 0) return "Inserire almeno un organizzatore per il corso"
         return ""
     })()
@@ -448,12 +449,21 @@ export function CourseDetailsBlock({ onCompleted, data, setData, change, active,
                     <InputRow label="Referente/i" className="my-3">
                         <SelectPeopleBlock people={data.coordinators || []} setPeople={people => setData(data => ({...data, coordinators: people}))} prefix={`process/${variant}courses`}/>
                     </InputRow>
-                    <InputRow label="Data di inizio" className="my-3">
-                        <DateInput value={data.startDate} setValue={setter(setData,'startDate')}/>
+                     <InputRow label="Data inizio" className="my-3">
+                        <DateInput value={data.startDate} setValue={setter(setData, 'startDate')}/>
                     </InputRow>
-                    <InputRow label="Data di fine" className="my-3">
+                    <InputRow label="Data fine" className="my-3">
                         <DateInput value={data.endDate} setValue={setter(setData, 'endDate')}/>
                     </InputRow>
+                    <InputRow label="Durata (ore)" className="my-3">
+                        <NumberInput
+                            min={0}
+                            step="any"
+                            value={data.duration ?? null}
+                            setValue={value => setter(setData, 'duration')(value === '' ? null : Number(value))}
+                        />
+                    </InputRow>
+
                     <InputRow label="Dottorato in" className="my-3">
                         <SelectInput 
                             value={data.phd} 
@@ -483,7 +493,7 @@ export function CourseDetailsBlock({ onCompleted, data, setData, change, active,
                             />
                         </div>
                     </InputRow>
-                    <InputRow className="my-3" label="Descrizione"
+                                       <InputRow className="my-3" label="Descrizione"
                         help={<>
                             Si ricorda che potete scrivere sia in LaTex (utilizzando $ per le formule)
                             che in Markdown <a href="https://www.markdownguide.org/">https://www.markdownguide.org/</a>
@@ -543,7 +553,7 @@ export function CourseDetailsBlock({ onCompleted, data, setData, change, active,
             </Card>
         )}
 
-        { data.description && 
+        { active && data.description &&
             <Card className="shadow mt-3" style={{maxWidth:"60em"}}>
                 <Card.Header>Anteprima descrizione</Card.Header>
                 <Card.Body>

@@ -128,6 +128,7 @@ export const widgets = [
         routes: ['public/courses'],
         filters: [...dateRange, ['phd', 'API · PhD programme, e.g. HPSC.'],
             ['show_activation_filter', 'Local · Show the All / Confirmed control (boolean, default false). Confirmed checks activationStatus=confirmed.']],
+        options: [['en', 'Use English for the duration label and number format (boolean). Otherwise follows the page language.']],
     },
     {
         id: 'course', component: 'Course', props: { phd_course_id: sampleIds.course },

@@ -38,11 +38,15 @@ function CourseData({ id, en }) {
                 <span className="dm-heading-text">{data.title}</span>
             </h2>
         </header>
-        {dates.length > 0 && <dl className="dm-course-facts">
+        {(dates.length > 0 || data.duration != null) && <dl className="dm-course-facts">
             {dates.map(({ label, value }) => <div key={label}>
                 <dt><i className="far fa-calendar-alt fa-fw" aria-hidden="true"></i>{' '}{label}</dt>
                 <dd><time dateTime={value}>{dateFormat.format(new Date(value))}</time></dd>
             </div>)}
+            {data.duration != null && <div>
+                <dt><i className="far fa-clock fa-fw" aria-hidden="true"></i>{' '}{en ? 'Duration (hours)' : 'Durata (ore)'}</dt>
+                <dd><strong>{new Intl.NumberFormat(en ? 'en-US' : 'it-IT', { maximumSignificantDigits: 21 }).format(data.duration)}</strong></dd>
+            </div>}
         </dl>}
         <div className="dm-course-content">
             <CourseLecturers lecturers={data.lecturers} en={en} />

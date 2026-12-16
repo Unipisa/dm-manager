@@ -26,13 +26,17 @@ const PhdCourseView = ({ Model }) => {
                     <strong className="align-top">Titolo: </strong>
                     <ModelFieldOutput key="title" field="title" schema={schema.title} value={obj.title} />
                 </p>
-                <p>
+                                <p>
                     <strong className="align-top">Data Inizio: </strong>
                     <ModelFieldOutput key="startDate" field="startDate" schema={schema.startDate} value={obj.startDate} />
                 </p>
                 <p>
                     <strong className="align-top">Data Fine: </strong>
                     <ModelFieldOutput key="endDate" field="endDate" schema={schema.endDate} value={obj.endDate} />
+                </p>
+                <p>
+                    <strong className="align-top">Durata (ore): </strong>
+                    {obj.duration ?? '---'}
                 </p>
                 <p>
                     <strong className="align-top">Dottorato in: </strong>

@@ -3,7 +3,7 @@ import { useParams, useSearchParams, useNavigate, useLocation } from 'react-rout
 import { Button, ButtonGroup, Card, Container, Form } from 'react-bootstrap'
 
 import { useEngine } from '../Engine'
-import { DateInput, NumberInput, PersonInput, SelectInput, StringInput, TextInput } from '../components/Input'
+import { DateInput, InputRow, NumberInput, PersonInput, SelectInput, StringInput, TextInput } from '../components/Input'
 
 import Loading from '../components/Loading'
 import { ModelHeading } from '../components/ModelHeading'
@@ -283,23 +283,55 @@ export default function PhdCourseEditPage({ Model }) {
                             <div className="col-sm-2"></div>
                         </Form.Group>
                         <Form.Group className="row my-2">
-                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"description"} style={{textAlign: "right"}}>
-                                Descrizione
+                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"start-date"} style={{textAlign: "right"}}>
+                                Data inizio
                             </Form.Label>
                             <div className="col-sm-10">
-                                <TextInput 
-                                    id="description"
-                                    value={modifiedObj.description}
+                                <DateInput 
+                                    id="start-date"
+                                    value={modifiedObj.startDate}
                                     setValue={value => {
                                         setModifiedObj(obj => ({
                                             ...obj,
-                                            description: value,
+                                            startDate: value,
                                         }))
                                     }}
                                 />
                             </div>
                             <div className="col-sm-2"></div>
                         </Form.Group>
+                        <Form.Group className="row my-2">
+                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"end-date"} style={{textAlign: "right"}}>
+                                Data fine
+                            </Form.Label>
+                            <div className="col-sm-10">
+                                <DateInput 
+                                    id="end-date"
+                                    value={modifiedObj.endDate}
+                                    setValue={value => {
+                                        setModifiedObj(obj => ({
+                                            ...obj,
+                                            endDate: value,
+                                        }))
+                                    }}
+                                />
+                            </div>
+                            <div className="col-sm-2"></div>
+                        </Form.Group>
+                        <InputRow
+                            label={Model.schema.fields.duration.label}
+                            help={modifiedObj.duration < 0 && 'Inserire una durata del corso maggiore o uguale a zero'}
+                        >
+                            <NumberInput
+                                min={0}
+                                step="any"
+                                value={modifiedObj.duration ?? null}
+                                setValue={value => setModifiedObj(obj => ({
+                                    ...obj,
+                                    duration: value === '' ? null : Number(value),
+                                }))}
+                            />
+                        </InputRow>
                         <Form.Group className="row my-2">
                             <Form.Label className="col-sm-2 col-form-label" htmlFor={"phd"} style={{textAlign: "right"}}>
                                 Dottorato in
@@ -350,42 +382,7 @@ export default function PhdCourseEditPage({ Model }) {
                                 />
                             </div>
                         </Form.Group>
-                        <Form.Group className="row my-2">
-                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"start-date"} style={{textAlign: "right"}}>
-                                Data inizio
-                            </Form.Label>
-                            <div className="col-sm-10">
-                                <DateInput 
-                                    id="start-date"
-                                    value={modifiedObj.startDate}
-                                    setValue={value => {
-                                        setModifiedObj(obj => ({
-                                            ...obj,
-                                            startDate: value,
-                                        }))
-                                    }}
-                                />
-                            </div>
-                            <div className="col-sm-2"></div>
-                        </Form.Group>
-                        <Form.Group className="row my-2">
-                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"end-date"} style={{textAlign: "right"}}>
-                                Data fine
-                            </Form.Label>
-                            <div className="col-sm-10">
-                                <DateInput 
-                                    id="end-date"
-                                    value={modifiedObj.endDate}
-                                    setValue={value => {
-                                        setModifiedObj(obj => ({
-                                            ...obj,
-                                            endDate: value,
-                                        }))
-                                    }}
-                                />
-                            </div>
-                            <div className="col-sm-2"></div>
-                        </Form.Group>
+                        
                         <Form.Group className="row my-2">
                             <Form.Label className="col-sm-2 col-form-label" style={{textAlign: "right"}}>
                                 Docente/i
@@ -425,6 +422,24 @@ export default function PhdCourseEditPage({ Model }) {
                             <div className="col-sm-2"></div>
                         </Form.Group>
                         <Form.Group className="row my-2">
+                            <Form.Label className="col-sm-2 col-form-label" htmlFor={"description"} style={{textAlign: "right"}}>
+                                Descrizione
+                            </Form.Label>
+                            <div className="col-sm-10">
+                                <TextInput 
+                                    id="description"
+                                    value={modifiedObj.description}
+                                    setValue={value => {
+                                        setModifiedObj(obj => ({
+                                            ...obj,
+                                            description: value,
+                                        }))
+                                    }}
+                                />
+                            </div>
+                            <div className="col-sm-2"></div>
+                        </Form.Group>
+                        <Form.Group className="row my-2">
                             <Form.Label className="col-sm-2 col-form-label" style={{textAlign: "right"}}>
                                 Lezioni
                             </Form.Label>
@@ -455,7 +470,7 @@ export default function PhdCourseEditPage({ Model }) {
                         <ButtonGroup className="mt-3">
                             <Button 
                                 className="btn-primary"
-                                disabled= { !changed }
+                                disabled={!changed}
                                 onClick={() => submit()}>
                                 {create ? "Aggiungi Corso di Dottorato" : "Salva Modifiche"}
                             </Button>

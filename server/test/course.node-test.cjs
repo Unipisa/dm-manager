@@ -36,6 +36,7 @@ function loadWidget(file) {
     return module.exports
 }
 const {Course} = loadWidget(path.resolve(__dirname,'../../widgets/src/components/Course.js'))
+const {CourseList} = loadWidget(path.resolve(__dirname,'../../widgets/src/components/CourseList.js'))
 const render = props => renderToStaticMarkup(React.createElement(Course,props))
 const id = '641b8b0b840928dc5b8da2e3'
 const otherId = '641b8b0b840928dc5b8da2e4'
@@ -60,6 +61,8 @@ test('public course selects one ID and reuses approved lecturer/lesson fields',a
     assert.equal(pipeline[0].$match.endDate,undefined)
     const projection=pipeline.at(-1).$project
     assert.equal(projection.description,1)
+    assert.equal(projection.duration,1)
+    assert.deepEqual(pipeline.find(stage => stage.$group).$group.duration, {$first:'$duration'})
     assert.equal(projection.lessons,1)
     assert.equal(projection.createdBy,undefined)
     const lecturers=pipeline.find(stage => stage.$lookup?.as === 'lecturers').$lookup.pipeline
@@ -163,6 +166,37 @@ test('course facts omit missing/invalid dates and localize an available boundary
     assert.ok(!render({phd_course_id:id}).includes('dm-course-facts'))
 })
 
+test('course duration accepts fractional hours and appears in both languages', async () => {
+    const data = new Model({duration: 12.5}).toObject()
+    assert.equal(data.duration, 12.5)
+    assert.equal(new Model().duration, undefined)
+    await new Model({duration: null}).validate()
+    await assert.rejects(new Model({duration: -1}).validate(), /duration/)
+    queryResult = {data}
+    assert.match(render({phd_course_id:id}), /Durata \(ore\)<\/dt><dd><strong>12,5<\/strong><\/dd>/)
+    assert.match(render({phd_course_id:id,en:true}), /Duration \(hours\)<\/dt><dd><strong>12\.5<\/strong><\/dd>/)
+})
+
+test('the course list shows duration after the period with localized formatting', () => {
+    const renderList = props => renderToStaticMarkup(React.createElement(CourseList, {
+        from: '2025-09-01', to: '2026-09-01', ...props,
+    }))
+    const data = {...course(), duration: 12.5}
+    queryResult = {data:[data]}
+    assert.match(renderList(), /dm-course-timing[^>]*>.*>Period<.*>Durata \(ore\)<.*12,5/)
+    assert.match(renderList({en:'true'}), />Duration \(hours\)<.*12\.5/)
+    document.documentElement.lang = 'en-US'
+    try {
+        assert.match(renderList(), />Duration \(hours\)<.*12\.5/)
+    } finally {
+        document.documentElement.lang = 'it-IT'
+    }
+
+    data.endDate = data.startDate
+    assert.match(renderList(), /dm-course-timing[^>]*>.*>Durata \(ore\)<.*12,5/)
+    delete data.duration
+    assert.doesNotMatch(renderList(), /dm-course-timing/)
+})
 
 test('course lecturer cards use the usual affiliations and omit email only when no address is available', () => {
     const data=course()
