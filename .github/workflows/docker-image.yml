@@ -54,20 +54,22 @@ jobs:
       id: meta
       uses: docker/metadata-action@v5
       with:
-        images: |
-          harbor.cs.dm.unipi.it/dm-manager/dm-manager
-          ghcr.io/unipisa/dm-manager
+        images: ghcr.io/unipisa/dm-manager
         tags: |
           type=raw,value=latest
           type=ref,event=tag
           type=ref,event=branch
           type=semver,pattern={{version}}
-    - name: Login to docker Harbor
-      uses: docker/login-action@v3
+    - name: Docker meta (Harbor)
+      id: meta_harbor
+      uses: docker/metadata-action@v5
       with:
-        username: ${{ secrets.HARBOR_ROBOT_USERNAME }}
-        password: ${{ secrets.HARBOR_ROBOT }}
-        registry: harbor.cs.dm.unipi.it
+        images: harbor.cs.dm.unipi.it/dm-manager/dm-manager
+        tags: |
+          type=raw,value=latest
+          type=ref,event=tag
+          type=ref,event=branch
+          type=semver,pattern={{version}}
     - name: Login to GitHub Container Registry
       uses: docker/login-action@v3
       with:
@@ -83,6 +85,31 @@ jobs:
         context: .
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
+
+    # Harbor is unreliable: a failure here must not block ghcr.io or the deploy.
+    - name: Login to docker Harbor
+      if: ${{ github.event_name != 'pull_request' }}
+      continue-on-error: true
+      timeout-minutes: 5
+      uses: docker/login-action@v3
+      with:
+        username: ${{ secrets.HARBOR_ROBOT_USERNAME }}
+        password: ${{ secrets.HARBOR_ROBOT }}
+        registry: harbor.cs.dm.unipi.it
+    - name: Copy image to Harbor
+      if: ${{ github.event_name != 'pull_request' }}
+      continue-on-error: true
+      timeout-minutes: 10
+      env:
+        TAGS: ${{ steps.meta_harbor.outputs.tags }}
+        DIGEST: ${{ steps.docker_build.outputs.digest }}
+        VERSION_TAG: ${{ steps.meta.outputs.version }}
+      run: |
+        if [ -n "$DIGEST" ]; then source="ghcr.io/unipisa/dm-manager@$DIGEST"
+        else source="ghcr.io/unipisa/dm-manager:$VERSION_TAG"; fi
+        args=()
+        for tag in $TAGS; do args+=(-t "$tag"); done
+        docker buildx imagetools create "${args[@]}" "$source"
 
     - name: Notify Omicron CI
       if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
