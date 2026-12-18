@@ -6,6 +6,8 @@ class MonitorConfigController extends Controller {
     constructor() {
         super(MonitorConfig)
         this.path = 'monitor-config'
+        // solo admin, anche in creazione (il default ammette supervisor)
+        this.createRoles = ['admin']
         this.searchFields = ['page', 'name', 'description']
     }
 }

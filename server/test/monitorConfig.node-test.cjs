@@ -85,3 +85,64 @@ test('the migration inserts valid configurations once', async () => {
     assert.equal(await migration(db), true)
     assert.equal(inserted, first)
 })
+
+// Authorization: only admins manage the monitor configurations.
+const MonitorConfigController = require('../controllers/MonitorConfigController')
+const Log = require('../models/Log')
+
+function routes(controller) {
+    const registered = new Map()
+    const router = Object.fromEntries(['get', 'put', 'post', 'patch', 'delete']
+        .map(method => [method, (path, ...handlers) => registered.set(`${method} ${path}`, handlers)]))
+    controller.register(router)
+    return registered
+}
+
+function response() {
+    return {
+        statusCode: 200,
+        status(code) { this.statusCode = code; return this },
+        send(body) { this.body = body; return this },
+        json(body) { this.body = body; return this },
+    }
+}
+
+async function dispatch(handlers, req, res) {
+    const [guard, handler] = handlers
+    let allowed = false
+    await guard(req, res, () => { allowed = true })
+    if (allowed) await handler(req, res)
+    return allowed
+}
+
+test('only admins can create, change or delete monitor configurations', async t => {
+    t.mock.method(console, 'log', () => {})
+    t.mock.method(MonitorConfig, 'create', async () => assert.fail('Unexpected creation'))
+    t.mock.method(Log, 'create', async () => assert.fail('Unexpected audit write'))
+    const handlers = routes(new MonitorConfigController())
+    for (const route of ['put /monitor-config', 'patch /monitor-config/:id', 'delete /monitor-config/:id']) {
+        for (const roles of [[], ['supervisor'], ['disguised-admin'], ['/process/monitor']]) {
+            const res = response()
+            const allowed = await dispatch(handlers.get(route), {
+                roles, user: roles.length ? { _id: 'caller' } : undefined,
+                params: { id: '0123456789abcdef01234567' }, body: { page: 'natale' },
+            }, res)
+            assert.equal(allowed, false, `${route} ${JSON.stringify(roles)}`)
+            assert.equal(res.statusCode, 403, `${route} ${JSON.stringify(roles)}`)
+        }
+    }
+})
+
+test('an admin can create a monitor configuration', async t => {
+    const create = t.mock.method(MonitorConfig, 'create', async payload => ({ ...payload, _id: 'new' }))
+    t.mock.method(Log, 'create', async () => {})
+    const controller = new MonitorConfigController()
+    t.mock.method(controller, 'get', async (req, res, id) => res.send({ _id: id }))
+    const res = response()
+    const allowed = await dispatch(routes(controller).get('put /monitor-config'), {
+        roles: ['admin'], user: { _id: 'admin-id' }, body: { page: 'natale', weight: 10 },
+    }, res)
+    assert.equal(allowed, true)
+    assert.equal(create.mock.callCount(), 1)
+    assert.deepEqual(res.body, { _id: 'new' })
+})

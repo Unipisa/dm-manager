@@ -27,6 +27,7 @@ async function seedFixtures() {
     const EventConference = require('../../models/EventConference')
     const EventPhdCourse = require('../../models/EventPhdCourse')
     const Document = require('../../models/Document')
+    const MonitorConfig = require('../../models/MonitorConfig')
 
     const pisa = await Institution.create({ name: 'Università di Pisa', country: 'Italy', city: 'Pisa' })
     const abroad = await Institution.create({ name: 'Example University', country: 'France', city: 'Paris' })
@@ -157,12 +158,26 @@ async function seedFixtures() {
         }),
     }
 
+    // Configurations of the department screen (dm-monitor).
+    const monitorConfigs = {
+        webcam: await MonitorConfig.create({
+            page: 'embed', name: 'cortina', description: 'Webcam', url: 'https://cortina.example.test/',
+            style: 'zoom: 1.2', delay: 10, minute: '19', weight: 3, duration: 60,
+        }),
+        natale: await MonitorConfig.create({
+            page: 'natale', dateFrom: '12-24', dateTo: '01-06', weight: 10, duration: 40,
+        }),
+        lauree: await MonitorConfig.create({ page: 'lauree', weight: 0.5, timeFrom: '07:00', timeTo: '20:00', weekdays: ['lun', 'ven'] }),
+        disabled: await MonitorConfig.create({ page: 'eventi', enabled: false }),
+    }
+
     return {
         institutions: { pisa, abroad },
         people: { alice, bruno, carla, dmitri, elena },
         staff,
         rooms: { studio, guestRoom, editableRoom, lectureHall },
         aulaMagna, category, council, grant, visits, thesis, seminars, conference, course, documents,
+        monitorConfigs,
     }
 }
 
