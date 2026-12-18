@@ -23,6 +23,7 @@ const roomsQuery = require('./controllers/public/rooms.js')
 const personQuery = require('./controllers/public/person.js')
 const groupQuery = require('./controllers/public/group.js')
 const unimapQuery = require('./controllers/public/unimap.js')
+const monitorQuery = require('./controllers/public/monitor.js')
 
 const router = express.Router()
 
@@ -54,6 +55,7 @@ let ModelSchemas = {}
     require('./controllers/EventPhdCourseController'),
     require('./controllers/DocumentController.js'),
     require('./controllers/TimesheetController.js'),
+    require('./controllers/MonitorConfigController.js'),
 ].forEach(Controller => {
     const controller = new Controller()
     if (controller.getSchema) {
@@ -130,6 +132,10 @@ router.get('/public/grants', async (req, res) => {
 
 router.get('/public/seminar-categories', async (req, res) => {
     res.send(await seminarCategoriesQuery(req))
+})
+
+router.get('/public/monitor', async (req, res) => {
+    res.json(await monitorQuery(req))
 })
 
 router.get('/public/rooms', async (req, res) => {

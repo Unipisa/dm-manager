@@ -525,6 +525,8 @@ const migrations = {
     },
 
     D20261104_ssd_math_codes: require('./migrations/ssd-math-codes'),
+
+    D20261219_monitor_config: require('./migrations/monitor-config'),
 }
 
 async function migrate(db, options) {

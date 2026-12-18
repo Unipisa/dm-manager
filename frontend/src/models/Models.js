@@ -20,6 +20,7 @@ import EventSeminar from './EventSeminar'
 import EventConference from './EventConference'
 import EventPhdCourse from './EventPhdCourse'
 import SeminarCategory from './SeminarCategory'
+import MonitorConfig from './MonitorConfig'
 
 const Models = { 
     // amministrazione:
@@ -49,6 +50,7 @@ const Models = {
     // altro:
     Form: new Form(),
     Upload: new Upload(),
+    MonitorConfig: new MonitorConfig(),
 
     // eventi:
     EventSeminar: new EventSeminar(),
