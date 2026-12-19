@@ -5,6 +5,8 @@ const migrations = require('./migrations')
 const {notifyVisit} = require('./controllers/processes/visits')
 const Notification = require('./models/Notification')
 const Log = require('./models/Log')
+const config = require('./config')
+const {anonymize, checkTarget} = require('./anonymize')
 
 async function main() {
     await setupDatabase()
@@ -26,6 +28,7 @@ available command line options:
  pending-notifications: show pending notifications
  notify-visit <visit_id> [<message>]: send visit notification message
  logs: show logs
+ anonymize --confirm=<database>: anonymize personal data (staging copies only!)
     `)
 
     console.log(`given command line arguments: ${JSON.stringify(process.argv.slice(2))}`)
@@ -72,6 +75,17 @@ available command line options:
             { $limit: 10 },
         ])
         console.log(logs)
+    } else if (command === 'anonymize') {
+        const confirm = (args.find(a => a.startsWith('--confirm=')) || '').slice('--confirm='.length)
+        try {
+            checkTarget(config, confirm)
+        } catch (err) {
+            console.log(err.message)
+            process.exitCode = 1
+            return
+        }
+        console.log(`* anonymize database ${config.MONGO_DB}`)
+        await anonymize(mongoose.connection.db)
     } else {
         console.log(`invalid argument: ${command}`)
     }

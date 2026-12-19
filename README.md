@@ -43,6 +43,24 @@ npm --prefix server run command
 
 Pass the command after `--`, e.g. `npm --prefix server run command -- show-migrations`.
 
+### Anonymizing a copy of the database
+
+For staging (develop.manage.dm.unipi.it) or development, a copy of the
+production database can be anonymized in place:
+
+```
+npm --prefix server run command -- anonymize --confirm=<database>
+```
+
+`<database>` must be the name of the database in `MONGO_URI`; the command
+refuses to run if `BASE_URL` or `SERVER_URL` point to manage.dm.unipi.it.
+People get invented names and `@example.invalid` emails; phones, profile
+fields, notes, fiscal codes, matricole, form answers, room label names and
+upload file names are replaced; logs, sessions, tokens and notifications are
+deleted. Relations between documents are kept. Users lose their passwords and
+can no longer log in via UniPi OAuth2: use `ADMIN_USER`/`ADMIN_PASSWORD`.
+Uploaded files in `UPLOAD_DIRECTORY` are **not** touched: do not copy them.
+
 ## Widgets gallery
 
 The widgets have their own development server. With MongoDB and the backend
